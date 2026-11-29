@@ -4,11 +4,12 @@
 
 | Item | Location / Link |
 |---|---|
+| Google Drive Submission Folder | https://drive.google.com/drive/folders/1nV3H3IH_toDIpbam3_K99QmwOjSTW8x6?usp=sharing |
 | Live Deployment | https://draftflow-hazel.vercel.app |
 | Public GitHub Repository | https://github.com/udit19199/draftflow |
 | Architecture Diagram (interactive Excalidraw) | https://link.excalidraw.com/l/9pwrOc81bDT/7N6LuHq465f |
 | Architecture Diagram (PNG) | `./architecture-diagram.png` |
-| Walkthrough Video | `WALKTHROUGH_VIDEO_URL.txt` (`[WALKTHROUGH_VIDEO_URL_TO_BE_UPDATED]`) |
+| Walkthrough Video | https://www.loom.com/share/107da46c17d34f56b53619bfa8e37638 |
 | Root Documentation | `README.md`, `ARCHITECTURE.md`, `AI_WORKFLOW.md`, `SUBMISSION.md` |
 | Project Verification Skill | `.agents/skills/verify-draftflow/` |
 
