@@ -15,18 +15,17 @@ Pick one target environment and set `BASE_URL` (default: `http://localhost:3000`
    ```bash
    docker compose up --build -d
    ```
-   Wait until `http://localhost:3000` (Next.js web) and `http://localhost:3001/api/health` (Bun + Hono API) return HTTP `200`.
+   Wait until `http://localhost:3000` (Next.js web) and `http://localhost:4000/api/health` (Bun + Hono API) return HTTP `200`.
 
 2. **Local Bun dev:**
-   Requires Postgres 16 running and `DATABASE_URL` configured.
+   Requires Postgres 16 running and `DATABASE_URL` configured (schema and demo seed initialize automatically on first request).
    ```bash
-   bun run db:push && bun run db:seed
    bun run dev
    ```
-   Web serves at `http://localhost:3000` (proxying `/api/*` to the Hono API at `http://localhost:3001`).
+   Web serves at `http://localhost:3000` (proxying `/api/*` to the Hono API at `http://localhost:4000`).
 
 3. **Live Vercel + Neon deployment:**
-   Set `BASE_URL=[LIVE_URL_TO_BE_UPDATED]` (same-origin `/api/*` mounted inside Next.js).
+   Set `BASE_URL=https://draftflow-hazel.vercel.app` (same-origin `/api/*` mounted inside Next.js).
 
 Seeded demo accounts available in every environment:
 - `alice` — Alice Chen (`alice@ajaia.demo`) — owns **Q4 Product Launch Brief** (Bob: Editor, Carol: Viewer) and **Architecture Scratchpad** (private)
@@ -49,9 +48,9 @@ Run these preflight checks before driving UI flows. Stop and fix any failure fir
    Expect `alice`, `bob`, and `carol`.
 3. **Database seeded:**
    ```bash
-   curl -sf -H "x-user-id: alice" "${BASE_URL:-http://localhost:3000}/api/documents"
+   curl -sf "${BASE_URL:-http://localhost:3000}/api/documents"
    ```
-   Expect **Q4 Product Launch Brief** and **Architecture Scratchpad** in Alice's list.
+   Expect **Q4 Product Launch Brief**, **Engineering Incident Runbook**, and **Architecture Scratchpad** in Alice's default list.
 4. **Typecheck & build clean:**
    ```bash
    make check
@@ -69,8 +68,8 @@ Open `features/README.md` and run the feature guide that matches the area under 
 - [features/export-markdown-pdf.md](./features/export-markdown-pdf.md) — `.md` download round-trip and Print-to-PDF trigger
 
 Shared Playwright conventions:
-- **Switch demo user:** Use the header account switcher (`[data-testid="account-switcher"]` or `getByRole('combobox', { name: /account|user/i })` / account menu button) and select `Alice Chen`, `Bob Patel`, or `Carol Kim`. For direct API assertions, pass `x-user-id: alice|bob|carol`.
-- **Wait for saves deterministically:** Wait for `PATCH /api/documents/*` to return `200` (or `409`) and the save status indicator (`[data-testid="save-status"]` / text `Saved`) rather than using fixed `waitForTimeout` sleeps beyond the 900 ms debounce window.
+- **Switch demo user:** Use the header account switcher (`[data-testid="account-switcher"]`) and click `[data-testid="switch-user-alice"]`, `[data-testid="switch-user-bob"]`, or `[data-testid="switch-user-carol"]`. For direct API assertions, call `POST /api/auth/switch` with `{ "userId": "alice|bob|carol" }` so the signed session cookie is set.
+- **Wait for saves deterministically:** Wait for `PUT /api/documents/*` to return `200` (or `409`) and the save status indicator (`[data-testid="save-status"]` containing `All changes saved`) rather than using fixed sleeps.
 - **Run full suite:** `make test` runs the complete Playwright E2E suite against Postgres.
 
 ## Evidence
@@ -79,10 +78,10 @@ Record concrete proof before calling verification done:
 
 - Exact command run (`make check`, `make test`, `docker compose up --build`, or targeted `playwright test ...`) and exit code.
 - Observed HTTP status codes for critical server invariants:
-  - `200` on valid `PATCH /api/documents/:id`
-  - `409` on stale `expectedVersion`
+  - `200` on valid `PUT /api/documents/:id`
+  - `409` on stale `version`
   - `404` when Carol requests Alice's private **Architecture Scratchpad** via `GET /api/documents/:id`
-  - `400` / `413` / `415` on legacy `.doc` or > 5 MB import
+  - `400` / `413` on legacy `.doc`, invalid magic bytes, or > 5 MB import
 - For UI changes: Playwright trace or screenshot of the rendered workspace, editor toolbar, conflict banner, and share dialog.
 - For exports: captured `.md` download bytes verified to contain the edited heading and body text.
 

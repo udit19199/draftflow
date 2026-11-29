@@ -6,7 +6,7 @@
 - Server-side magic-byte validation (`PK\x03\x04` ZIP signature required for `.docx`)
 - Explicit rejection of legacy binary `.doc` files (OLE2 header `D0 CF 11 E0`) and spoofed extensions
 - Size cap enforcement (> 5 MB rejected cleanly with a user-visible error)
-- Strict HTML sanitization (`sanitize-html` -> `linkedom` -> `validateProseMirrorDoc()`) stripping scripts and event handlers
+- Strict allowlist DOM-to-ProseMirror normalization (`linkedom` allowlist walker -> `validateProseMirrorDoc()`) discarding scripts, styles, iframes, and event handlers
 - Inline base64 images inside `.docx` files omitted on import with a user-facing notice
 
 ## How to get to it (user POV)
