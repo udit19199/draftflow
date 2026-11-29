@@ -431,7 +431,10 @@ export function DocEditor({ documentId }: DocEditorProps) {
     window.print();
   };
 
-  const handleOpenImport = (mode: 'create' | 'append') => {
+  const handleOpenImport = async (mode: 'create' | 'append') => {
+    if (mode === 'append' && pendingContentRef.current) {
+      await saveDocument();
+    }
     setImportMode(mode);
     setImportOpen(true);
   };
@@ -530,7 +533,7 @@ export function DocEditor({ documentId }: DocEditorProps) {
         saveStatus={saveStatus}
         onRename={handleRename}
         onOpenShare={() => setShareOpen(true)}
-        onOpenImport={handleOpenImport}
+        onOpenImport={(mode) => void handleOpenImport(mode)}
         onExportMarkdown={() => void handleExportMarkdown()}
         onExportPdf={handleExportPdf}
         onSwitchUser={handleSwitchUser}

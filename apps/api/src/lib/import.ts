@@ -9,6 +9,12 @@ import { parseHTML } from 'linkedom';
 import mammoth from 'mammoth';
 import { marked } from 'marked';
 
+type SupportedExtension = (typeof SUPPORTED_UPLOAD_EXTENSIONS)[number];
+
+function isSupportedExtension(extension: string): extension is SupportedExtension {
+  return (SUPPORTED_UPLOAD_EXTENSIONS as readonly string[]).includes(extension);
+}
+
 export class ImportError extends Error {
   readonly status: 400 | 413;
 
@@ -372,8 +378,7 @@ export async function importUploadedFile(
   }
 
   const ext = getExtension(file.name);
-  const allowedExtensions: readonly string[] = SUPPORTED_UPLOAD_EXTENSIONS;
-  if (!allowedExtensions.includes(ext) || (ext !== '.docx' && ext !== '.md' && ext !== '.txt')) {
+  if (!isSupportedExtension(ext)) {
     throw new ImportError('Unsupported file type. Upload a .docx, .md, or .txt file.', 400);
   }
 

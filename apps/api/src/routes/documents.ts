@@ -186,8 +186,17 @@ documentRoutes.post('/documents/import', async (c) => {
 
   const imported = await importUploadedFile(fileEntry);
   const rawTitle = formData.get('title');
-  const title =
-    typeof rawTitle === 'string' && rawTitle.trim().length > 0 ? rawTitle.trim() : imported.title;
+  let title = imported.title;
+  if (typeof rawTitle === 'string') {
+    const trimmedTitle = rawTitle.trim();
+    if (trimmedTitle.length === 0) {
+      return c.json({ error: 'Title must not be empty.' }, 400);
+    }
+    if (trimmedTitle.length > 200) {
+      return c.json({ error: 'Title must be 200 characters or fewer.' }, 400);
+    }
+    title = trimmedTitle;
+  }
 
   const insertedRows = await db
     .insert(documents)
@@ -309,6 +318,10 @@ documentRoutes.delete('/documents/:id', async (c) => {
 documentRoutes.get('/documents/:id/export', async (c) => {
   const userId = getCurrentUserId(c);
   const docId = c.req.param('id');
+  const format = c.req.query('format') ?? 'md';
+  if (format !== 'md') {
+    return c.json({ error: 'Unsupported export format. Supported formats: md.' }, 400);
+  }
 
   const access = await getDocumentWithAccess(docId, userId);
   if (!access) {

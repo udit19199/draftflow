@@ -2,6 +2,14 @@
 
 import type { DocumentDetail, DocumentSummary, User } from '@draftflow/shared';
 import { Button } from '@ui-sdk/react/button';
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@ui-sdk/react/dialog';
 import { Input } from '@ui-sdk/react/input';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs';
 import { Trash2 } from 'lucide-react';
@@ -95,6 +103,7 @@ export function WorkspaceHome() {
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteCandidate, setDeleteCandidate] = useState<DocumentSummary | null>(null);
   const [importOpen, setImportOpen] = useState(false);
 
   const fetchCounterRef = useRef(0);
@@ -184,7 +193,13 @@ export function WorkspaceHome() {
     }
   };
 
-  const handleDelete = async (doc: DocumentSummary) => {
+  const handleConfirmDelete = async () => {
+    const doc = deleteCandidate;
+    if (!doc || deletingId) {
+      return;
+    }
+
+    setDeleteCandidate(null);
     setDeletingId(doc.id);
     setError(null);
     try {
@@ -336,7 +351,7 @@ export function WorkspaceHome() {
                       disabled={isDeleting}
                       aria-label={`Delete ${doc.title || 'Untitled document'}`}
                       data-testid={`delete-doc-${doc.id}`}
-                      onClick={() => void handleDelete(doc)}
+                      onClick={() => setDeleteCandidate(doc)}
                       className="inline-flex h-8 w-8 items-center justify-center rounded-md border-0 bg-transparent text-[#5F6368] shadow-none transition-colors hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -499,6 +514,46 @@ export function WorkspaceHome() {
           ))}
         </Tabs>
       </main>
+
+      <Dialog
+        open={deleteCandidate !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleteCandidate(null);
+          }
+        }}
+      >
+        <DialogBackdrop className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px]" />
+        <DialogContent
+          data-testid="delete-confirm-dialog"
+          className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[#DADCE0] bg-white p-6 shadow-2xl focus:outline-none"
+        >
+          <DialogTitle className="text-lg font-semibold text-[#1F1F1F]">
+            Delete document?
+          </DialogTitle>
+          <DialogDescription className="mt-2 text-sm leading-6 text-[#5F6368]">
+            Permanently delete &ldquo;{deleteCandidate?.title || 'Untitled document'}&rdquo;? This
+            action cannot be undone.
+          </DialogDescription>
+          <div className="mt-6 flex justify-end gap-2">
+            <DialogClose
+              data-testid="cancel-delete-btn"
+              className="rounded-full border-0 bg-transparent px-4 py-2 text-sm font-medium text-[#1F1F1F] shadow-none transition-colors hover:bg-[#F1F3F4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A73E8]"
+            >
+              Cancel
+            </DialogClose>
+            <Button
+              type="button"
+              data-testid="confirm-delete-btn"
+              disabled={deletingId !== null}
+              onClick={() => void handleConfirmDelete()}
+              className="rounded-full border-0 bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-none transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:opacity-60"
+            >
+              {deletingId !== null ? 'Deleting…' : 'Delete'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <ImportDialog
         open={importOpen}

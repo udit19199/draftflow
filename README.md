@@ -41,12 +41,15 @@ Open `http://localhost:3000`.
 
 ### 2. Local Development (Bun)
 
-Requires Bun 1.4+ and a running Postgres 16 instance (set `DATABASE_URL` in `.env`; schema and demo seed initialize automatically on first request):
+Requires Bun 1.4+ and a running Postgres 16 instance. Copy the example environment file and adjust it for your local Postgres; the schema and demo seed initialize automatically on first request:
 
 ```bash
+cp .env.example .env
 bun install
 bun run dev
 ```
+
+`DATABASE_URL` points the API at Postgres, and `SESSION_SECRET` signs session cookies. `SESSION_SECRET` must be set to a long random value in production.
 
 ### 3. Typecheck & End-to-End Tests
 

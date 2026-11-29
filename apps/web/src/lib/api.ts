@@ -1,4 +1,4 @@
-import type { DocumentDetail, DocumentSummary, ProseMirrorDoc, User } from '@draftflow/shared';
+import type { DocumentDetail, DocumentShare, DocumentSummary, ProseMirrorDoc, User } from '@draftflow/shared';
 
 export type DocumentScope = 'all' | 'owned' | 'shared';
 export type ShareRole = 'editor' | 'viewer';
@@ -233,8 +233,8 @@ export const api = {
     documentId: string,
     userId: string,
     role: ShareRole,
-  ): Promise<DocumentDetail> {
-    const payload = await requestJson<unknown>(
+  ): Promise<{ share: DocumentShare }> {
+    return requestJson<{ share: DocumentShare }>(
       `/api/documents/${encodeURIComponent(documentId)}/shares`,
       {
         method: 'POST',
@@ -242,15 +242,14 @@ export const api = {
         body: JSON.stringify({ userId, role }),
       },
     );
-    return unwrapDocument(payload);
   },
 
   async updateShare(
     documentId: string,
     userId: string,
     role: ShareRole,
-  ): Promise<DocumentDetail> {
-    const payload = await requestJson<unknown>(
+  ): Promise<{ share: DocumentShare }> {
+    return requestJson<{ share: DocumentShare }>(
       `/api/documents/${encodeURIComponent(documentId)}/shares/${encodeURIComponent(userId)}`,
       {
         method: 'PATCH',
@@ -258,16 +257,22 @@ export const api = {
         body: JSON.stringify({ role }),
       },
     );
-    return unwrapDocument(payload);
   },
 
-  async removeShare(documentId: string, userId: string): Promise<DocumentDetail> {
-    const payload = await requestJson<unknown>(
+  async removeShare(documentId: string, userId: string): Promise<void> {
+    const response = await fetch(
       `/api/documents/${encodeURIComponent(documentId)}/shares/${encodeURIComponent(userId)}`,
       {
         method: 'DELETE',
+        credentials: 'same-origin',
       },
     );
-    return unwrapDocument(payload);
+    if (!response.ok) {
+      const payload = await readJsonSafe(response);
+      throw new ApiError(
+        extractErrorMessage(payload, `Remove share failed with status ${response.status}`),
+        response.status,
+      );
+    }
   },
 };

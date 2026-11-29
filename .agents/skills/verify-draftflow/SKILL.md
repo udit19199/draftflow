@@ -87,7 +87,7 @@ Record concrete proof before calling verification done:
 
 ## Cleanup
 
-1. Delete any temporary documents created during manual or exploratory browser runs (or re-run `bun run db:seed` against local Postgres).
+1. Delete any temporary documents created during manual or exploratory browser runs through the API or UI, or reset the local Docker database volume with `docker compose down -v`.
 2. Remove temporary test upload fixtures or downloaded `.md` files from `/tmp` or scratch folders.
 3. Stop any background dev servers or Docker containers you started (`docker compose down` if verifying Docker Compose).
 4. Leave seeded documents (**Q4 Product Launch Brief**, **Architecture Scratchpad**, **Engineering Incident Runbook**) in a valid, readable state when testing against a shared live deployment.

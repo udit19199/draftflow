@@ -6,8 +6,8 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "bun run --cwd apps/api dev & bun run --cwd apps/web dev",
-    "build": "bun run --cwd packages/shared build && bun run --cwd apps/api build && bun run --cwd apps/web build",
+    "dev": "bash -c 'trap \"trap - EXIT INT TERM; kill 0\" EXIT INT TERM; bun run --cwd apps/api dev & API_INTERNAL_URL=http://127.0.0.1:4000 bun run --cwd apps/web dev & wait'",
+    "build": "bun run --cwd apps/web build",
     "check": "bunx tsc -p packages/shared/tsconfig.json --noEmit && bunx tsc -p apps/api/tsconfig.json --noEmit && bunx tsc -p apps/web/tsconfig.json --noEmit",
     "test:e2e": "bunx playwright test --config tests/playwright.config.ts",
     "docker:up": "docker compose up -d",
