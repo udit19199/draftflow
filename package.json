@@ -9,7 +9,7 @@
     "dev": "bun run --cwd apps/api dev & bun run --cwd apps/web dev",
     "build": "bun run --cwd packages/shared build && bun run --cwd apps/api build && bun run --cwd apps/web build",
     "check": "bunx tsc -p packages/shared/tsconfig.json --noEmit && bunx tsc -p apps/api/tsconfig.json --noEmit && bunx tsc -p apps/web/tsconfig.json --noEmit",
-    "test:e2e": "bunx playwright test",
+    "test:e2e": "bunx playwright test --config tests/playwright.config.ts",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down"
   },

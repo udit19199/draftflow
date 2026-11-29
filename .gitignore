@@ -9,3 +9,7 @@ playwright-report/
 .vercel/
 *.log
 .DS_Store
+.env*
+
+*.tsbuildinfo
+apps/web/next-env.d.ts

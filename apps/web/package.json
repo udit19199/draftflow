@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "check": "bunx tsc -p tsconfig.json --noEmit"
+    "check": "bunx tsc -p tsconfig.json --noEmit",
+    "start": "next start"
   },
   "dependencies": {
     "@draftflow/api": "workspace:*",

@@ -334,10 +334,10 @@ export function ShareDialog({
                       disabled={busy}
                       aria-label={`Remove ${share.user.name}`}
                       onClick={() => void handleRemoveShare(share.userId)}
-                      className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-medium text-[#5F6368] transition-colors hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+                      className="inline-flex h-8 !w-auto min-w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-transparent bg-transparent px-2.5 text-xs font-medium text-[#5F6368] transition-colors hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
                     >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      Remove
+                      <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Remove</span>
                     </Button>
                   </div>
                 ) : (

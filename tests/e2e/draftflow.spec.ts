@@ -2,8 +2,16 @@ import { expect, test, type Page } from '@playwright/test';
 
 const SAVE_TIMEOUT = 12_000;
 
+type DemoUser = 'alice' | 'bob' | 'carol';
+
+const USER_NAMES: Record<DemoUser, string> = {
+  alice: 'Alice Chen',
+  bob: 'Bob Patel',
+  carol: 'Carol Kim',
+};
+
 function extractDocId(url: string): string {
-  const match = url.match(/\/documents\/([^/?#]+)/);
+  const match = url.match(/\/docs\/([^/?#]+)/);
   if (!match) {
     throw new Error(`Could not extract document ID from URL: ${url}`);
   }
@@ -16,101 +24,102 @@ async function waitForSaved(page: Page): Promise<void> {
   });
 }
 
-async function switchAccount(page: Page, user: 'alice' | 'bob' | 'carol'): Promise<void> {
+async function chooseSelectOption(
+  page: Page,
+  triggerLabel: string,
+  optionName: string | RegExp,
+): Promise<void> {
+  await page.getByLabel(triggerLabel).click();
+  await page.getByRole('option', { name: optionName }).first().click();
+}
+
+async function chooseTextStyle(page: Page, style: 'Normal text' | 'Heading 1' | 'Heading 2' | 'Heading 3'): Promise<void> {
+  await chooseSelectOption(page, 'Text style', style);
+  await expect(page.locator('.ProseMirror')).toBeFocused();
+}
+
+async function switchAccount(page: Page, user: DemoUser): Promise<void> {
+  const switchResponse = page.waitForResponse(
+    (res) => res.url().includes('/api/auth/switch') && res.request().method() === 'POST' && res.ok(),
+  );
   await page.getByTestId('account-switcher').click();
   await page.getByTestId(`switch-user-${user}`).click();
-  await page.waitForLoadState('networkidle');
+  await switchResponse;
+  await expect(page.getByTestId('account-switcher')).toContainText(USER_NAMES[user]);
 }
 
 async function createDocument(page: Page, title: string): Promise<string> {
   await page.goto('/');
   await page.getByTestId('new-doc-btn').click();
-  await page.waitForURL(/\/documents\/[^/?#]+/);
+  await page.waitForURL(/\/docs\/[^/?#]+/);
   await expect(page.locator('.ProseMirror')).toBeVisible();
 
+  const docId = extractDocId(page.url());
   const titleInput = page.getByTestId('doc-title-input');
   await expect(titleInput).toBeVisible();
+  const renameResponse = page.waitForResponse(
+    (res) =>
+      res.url().includes(`/api/documents/${docId}`) &&
+      res.request().method() === 'PUT' &&
+      res.ok(),
+  );
   await titleInput.fill(title);
   await titleInput.blur();
+  await renameResponse;
+  await waitForSaved(page);
 
-  return extractDocId(page.url());
+  return docId;
+}
+
+async function closeShareDialog(page: Page): Promise<void> {
+  const dialog = page.getByTestId('share-dialog');
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  await expect(dialog).toBeHidden();
 }
 
 async function setSharePermission(
   page: Page,
-  recipientEmail: string,
-  recipientName: string,
+  user: Exclude<DemoUser, 'alice'>,
   role: 'viewer' | 'editor',
 ): Promise<void> {
+  const userName = USER_NAMES[user];
+  const roleLabel = role === 'editor' ? 'Editor' : 'Viewer';
+
   await page.getByTestId('share-btn').click();
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByTestId('share-dialog');
   await expect(dialog).toBeVisible();
 
-  // If the recipient already has a row with a role select, update it in place.
-  const existingRow = dialog
-    .locator('li, tr, [data-testid^="share-row"]')
-    .filter({ hasText: new RegExp(`${recipientName}|${recipientEmail}`, 'i') })
-    .first();
-
+  const existingRow = page.getByTestId(`share-row-${user}`);
   if (await existingRow.isVisible().catch(() => false)) {
-    const rowRoleSelect = existingRow.locator('select').first();
-    if (await rowRoleSelect.isVisible().catch(() => false)) {
-      const responsePromise = page
-        .waitForResponse(
-          (res) =>
-            res.url().includes('/shares') &&
-            ['POST', 'PUT', 'PATCH'].includes(res.request().method()) &&
-            res.ok(),
-        )
-        .catch(() => null);
-      await rowRoleSelect.selectOption(role);
-      await responsePromise;
-      await page.keyboard.press('Escape');
-      await expect(dialog).toBeHidden();
-      return;
-    }
-  }
-
-  // Otherwise fill the share form (supports either email input or user select).
-  const emailInput = dialog
-    .locator('input[type="email"], input[placeholder*="email" i], input[name*="email" i]')
-    .first();
-  if (await emailInput.isVisible().catch(() => false)) {
-    await emailInput.fill(recipientEmail);
+    const updateResponse = page.waitForResponse(
+      (res) =>
+        res.url().includes('/shares/') &&
+        res.request().method() === 'PATCH' &&
+        res.ok(),
+    );
+    await page.getByLabel(`Role for ${userName}`).click();
+    await page.getByRole('option', { name: roleLabel, exact: true }).first().click();
+    await updateResponse;
   } else {
-    const userSelect = dialog.locator('select').first();
-    const options = await userSelect.locator('option').all();
-    for (const option of options) {
-      const label = (await option.textContent()) ?? '';
-      const value = (await option.getAttribute('value')) ?? '';
-      if (
-        label.toLowerCase().includes(recipientName.toLowerCase()) ||
-        label.toLowerCase().includes(recipientEmail.toLowerCase()) ||
-        value.toLowerCase().includes(recipientName.toLowerCase())
-      ) {
-        await userSelect.selectOption(value);
-        break;
-      }
+    await page.getByLabel('Select collaborator').click();
+    await page.getByRole('option', { name: new RegExp(userName) }).first().click();
+
+    if (role === 'viewer') {
+      await page.getByLabel('Collaborator role').click();
+      await page.getByRole('option', { name: 'Viewer', exact: true }).first().click();
     }
+
+    const shareResponse = page.waitForResponse(
+      (res) =>
+        res.url().includes('/shares') &&
+        res.request().method() === 'POST' &&
+        res.ok(),
+    );
+    await page.getByTestId('confirm-share-btn').click();
+    await shareResponse;
   }
 
-  const roleSelect = dialog.locator('select').last();
-  if (await roleSelect.isVisible().catch(() => false)) {
-    await roleSelect.selectOption(role);
-  }
-
-  const submitBtn = dialog.getByRole('button', { name: /share|add|grant|invite|save/i }).first();
-  const shareResponse = page.waitForResponse(
-    (res) =>
-      res.url().includes('/shares') &&
-      ['POST', 'PUT', 'PATCH'].includes(res.request().method()) &&
-      res.ok(),
-  );
-  await submitBtn.click();
-  await shareResponse;
-
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
+  await closeShareDialog(page);
 }
 
 test.describe('DraftFlow E2E journeys', () => {
@@ -121,15 +130,13 @@ test.describe('DraftFlow E2E journeys', () => {
     const editor = page.locator('.ProseMirror');
     await editor.click();
 
-    // Heading 1
-    await page.getByRole('button', { name: /heading 1|^h1$/i }).first().click();
+    await chooseTextStyle(page, 'Heading 1');
     await page.keyboard.type('System Overview');
     await page.keyboard.press('Enter');
 
-    // Bold, Italic, Underline
-    const boldBtn = page.getByRole('button', { name: /^bold$|bold/i }).first();
-    const italicBtn = page.getByRole('button', { name: /^italic$|italic/i }).first();
-    const underlineBtn = page.getByRole('button', { name: /^underline$|underline/i }).first();
+    const boldBtn = page.getByRole('button', { name: 'Bold', exact: true });
+    const italicBtn = page.getByRole('button', { name: 'Italic', exact: true });
+    const underlineBtn = page.getByRole('button', { name: 'Underline', exact: true });
 
     await boldBtn.click();
     await page.keyboard.type('Bold phrase');
@@ -146,15 +153,13 @@ test.describe('DraftFlow E2E journeys', () => {
     await underlineBtn.click();
     await page.keyboard.press('Enter');
 
-    // Bulleted list
-    await page.getByRole('button', { name: /bullet/i }).first().click();
+    await page.getByRole('button', { name: 'Bulleted list', exact: true }).click();
     await page.keyboard.type('First checklist item');
     await page.keyboard.press('Enter');
     await page.keyboard.type('Second checklist item');
 
     await waitForSaved(page);
 
-    // Reload and verify persistence
     await page.reload();
     await expect(page.getByTestId('doc-title-input')).toHaveValue(uniqueTitle);
     await expect(editor.locator('h1')).toContainText('System Overview');
@@ -187,19 +192,17 @@ test.describe('DraftFlow E2E journeys', () => {
       buffer: markdownBuffer,
     });
 
-    await page.waitForURL(/\/documents\/[^/?#]+/);
+    await page.waitForURL(/\/docs\/[^/?#]+/);
     const editor = page.locator('.ProseMirror');
     await expect(editor.locator('h1')).toContainText('Release Plan');
     await expect(editor.locator('strong')).toContainText('zero downtime');
     await expect(editor.locator('ul li').first()).toContainText('Run database migrations');
 
-    // Verify imported document persists across reload
     await page.reload();
     await expect(editor.locator('h1')).toContainText('Release Plan');
     await expect(editor.locator('strong')).toContainText('zero downtime');
     await expect(editor.locator('ul li').first()).toContainText('Run database migrations');
 
-    // Invalid fake .docx (wrong magic bytes) must be rejected with 400 by API
     const fakeDocxBuffer = Buffer.from('not-a-valid-zip-or-docx-header', 'utf-8');
     const apiRes = await page.request.post('/api/documents/import', {
       multipart: {
@@ -208,11 +211,11 @@ test.describe('DraftFlow E2E journeys', () => {
           mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
           buffer: fakeDocxBuffer,
         },
+        mode: 'create',
       },
     });
     expect(apiRes.status()).toBe(400);
 
-    // Invalid fake .docx must also display an error alert in the UI
     await page.goto('/');
     await page.getByTestId('open-import-btn').click();
     await page.getByTestId('import-file-input').setInputFiles({
@@ -220,7 +223,7 @@ test.describe('DraftFlow E2E journeys', () => {
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       buffer: fakeDocxBuffer,
     });
-    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page.getByTestId('import-dialog').getByRole('alert')).toBeVisible();
   });
 
   test('3. Sharing, account switching, and ACL enforcement', async ({ page }) => {
@@ -230,7 +233,6 @@ test.describe('DraftFlow E2E journeys', () => {
     const editor = page.locator('.ProseMirror');
     await editor.click();
 
-    let capturedPutPayload: Record<string, unknown> | null = null;
     const putPromise = page.waitForResponse(
       (res) =>
         res.url().includes(`/api/documents/${docId}`) &&
@@ -239,56 +241,39 @@ test.describe('DraftFlow E2E journeys', () => {
     );
     await page.keyboard.type('Draft authored by Alice.');
     const putRes = await putPromise;
-    capturedPutPayload = putRes.request().postDataJSON() as Record<string, unknown>;
+    const capturedPutPayload = putRes.request().postDataJSON() as Record<string, unknown>;
     await waitForSaved(page);
 
-    // Share with Bob as Viewer
-    await setSharePermission(page, 'bob@draftflow.dev', 'Bob', 'viewer');
+    await setSharePermission(page, 'bob', 'viewer');
 
-    // Switch to Bob and confirm doc appears under "Shared with me" with Viewer badge
     await switchAccount(page, 'bob');
     await page.goto('/');
-    const sharedTab = page
-      .getByRole('tab', { name: /shared with me/i })
-      .or(page.getByRole('button', { name: /shared with me/i }))
-      .first();
-    await sharedTab.click();
+    await page.getByTestId('scope-tab-shared').click();
 
-    const sharedDocRow = page
-      .locator('a, li, tr, article, [data-testid^="doc-card"], [data-testid^="doc-row"]')
-      .filter({ hasText: title })
-      .first();
+    const sharedDocRow = page.getByTestId(`doc-row-${docId}`);
     await expect(sharedDocRow).toBeVisible();
-    await expect(sharedDocRow).toContainText(/viewer/i);
+    await expect(sharedDocRow).toContainText('Viewer');
 
-    await sharedDocRow.click();
-    await page.waitForURL(new RegExp(`/documents/${docId}`));
+    await sharedDocRow.getByRole('link', { name: title }).click();
+    await page.waitForURL(new RegExp(`/docs/${docId}`));
     await expect(page.getByTestId('readonly-banner')).toBeVisible();
 
-    // API must reject Bob's PUT with 403
     const bobWriteRes = await page.request.put(`/api/documents/${docId}`, {
-      data: capturedPutPayload ?? {
-        title,
-        content: { type: 'doc', content: [] },
-        version: 1,
-      },
+      data: capturedPutPayload,
     });
     expect(bobWriteRes.status()).toBe(403);
 
-    // Switch to Carol and verify IDOR-safe 404
     await switchAccount(page, 'carol');
     const carolReadRes = await page.request.get(`/api/documents/${docId}`);
     expect(carolReadRes.status()).toBe(404);
 
-    // Switch back to Alice and upgrade Bob to Editor
     await switchAccount(page, 'alice');
-    await page.goto(`/documents/${docId}`);
+    await page.goto(`/docs/${docId}`);
     await expect(editor).toBeVisible();
-    await setSharePermission(page, 'bob@draftflow.dev', 'Bob', 'editor');
+    await setSharePermission(page, 'bob', 'editor');
 
-    // Switch to Bob and verify Bob can edit and save
     await switchAccount(page, 'bob');
-    await page.goto(`/documents/${docId}`);
+    await page.goto(`/docs/${docId}`);
     await expect(editor).toBeVisible();
     await expect(page.getByTestId('readonly-banner')).toBeHidden();
 
@@ -300,7 +285,6 @@ test.describe('DraftFlow E2E journeys', () => {
     await page.reload();
     await expect(editor).toContainText('Updated by Bob.');
 
-    // Restore default Alice session for subsequent tests
     await switchAccount(page, 'alice');
   });
 
@@ -324,42 +308,28 @@ test.describe('DraftFlow E2E journeys', () => {
     const lastPayload = initialSaveRes.request().postDataJSON() as Record<string, unknown>;
     const savedBody = (await initialSaveRes.json()) as Record<string, unknown>;
     const docRecord = (savedBody.document ?? savedBody) as Record<string, unknown>;
-    const currentVersion = Number(docRecord.version ?? lastPayload.version ?? lastPayload.expectedVersion ?? 1);
+    const currentVersion = Number(docRecord.version ?? lastPayload.version ?? 1);
 
-    // Issue an out-of-band PUT bumping the server version
     const outOfBandPayload: Record<string, unknown> = {
       ...lastPayload,
       title: `${title} (server)`,
+      version: currentVersion,
+      content: {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [{ type: 'text', text: 'Latest server-side content.' }],
+          },
+        ],
+      },
     };
-    if ('expectedVersion' in outOfBandPayload) {
-      outOfBandPayload.expectedVersion = currentVersion;
-    } else if ('version' in outOfBandPayload) {
-      outOfBandPayload.version = currentVersion;
-    } else {
-      outOfBandPayload.version = currentVersion;
-    }
-
-    const updatedDocContent = {
-      type: 'doc',
-      content: [
-        {
-          type: 'paragraph',
-          content: [{ type: 'text', text: 'Latest server-side content.' }],
-        },
-      ],
-    };
-    if ('contentJson' in outOfBandPayload) {
-      outOfBandPayload.contentJson = updatedDocContent;
-    } else {
-      outOfBandPayload.content = updatedDocContent;
-    }
 
     const bumpRes = await page.request.put(`/api/documents/${docId}`, {
       data: outOfBandPayload,
     });
     expect(bumpRes.status()).toBe(200);
 
-    // Trigger autosave from stale browser state and expect 409 conflict banner
     const conflictPromise = page.waitForResponse(
       (res) =>
         res.url().includes(`/api/documents/${docId}`) &&
@@ -373,8 +343,7 @@ test.describe('DraftFlow E2E journeys', () => {
     const conflictBanner = page.getByTestId('conflict-banner');
     await expect(conflictBanner).toBeVisible();
 
-    // Resolve cleanly by clicking "Reload latest"
-    await page.getByRole('button', { name: /reload latest/i }).click();
+    await page.getByRole('button', { name: 'Reload latest', exact: true }).click();
     await expect(conflictBanner).toBeHidden();
     await expect(editor).toContainText('Latest server-side content.');
   });
@@ -386,11 +355,11 @@ test.describe('DraftFlow E2E journeys', () => {
     const editor = page.locator('.ProseMirror');
     await editor.click();
 
-    await page.getByRole('button', { name: /heading 1|^h1$/i }).first().click();
+    await chooseTextStyle(page, 'Heading 1');
     await page.keyboard.type('Export Heading');
     await page.keyboard.press('Enter');
 
-    const boldBtn = page.getByRole('button', { name: /^bold$|bold/i }).first();
+    const boldBtn = page.getByRole('button', { name: 'Bold', exact: true });
     await boldBtn.click();
     await page.keyboard.type('Export Bold');
     await boldBtn.click();
