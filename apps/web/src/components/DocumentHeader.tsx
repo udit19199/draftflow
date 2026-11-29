@@ -2,7 +2,7 @@
 
 import type { DocumentDetail, User } from '@draftflow/shared';
 import { Button } from '@ui-sdk/react/button';
-import { Menu, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/react/menu';
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@ui-sdk/react/menu';
 import {
   AlertTriangle,
   Check,
@@ -156,9 +156,6 @@ export function DocumentHeader({
                 }`}
               />
 
-              <span className="inline-flex shrink-0 items-center rounded-full bg-[#F1F3F4] px-2.5 py-0.5 text-[11px] font-medium text-[#444746]">
-                {ownershipLabel}
-              </span>
             </div>
 
             <div className="mt-0.5 flex flex-wrap items-center gap-3">
@@ -175,7 +172,7 @@ export function DocumentHeader({
                   }
                 }}
               >
-                <MenuTrigger className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[13px] font-normal text-[#1F1F1F] transition-colors hover:bg-[#F1F3F4] focus-visible:outline-2 focus-visible:outline-[#1A73E8]">
+                <MenuTrigger className="inline-flex h-6 items-center rounded border-0 bg-transparent px-2 text-sm font-normal text-[#1F1F1F] shadow-none transition-colors hover:bg-[#E8EAED] focus-visible:outline-2 focus-visible:outline-[#1A73E8]">
                   File
                 </MenuTrigger>
 
@@ -192,13 +189,14 @@ export function DocumentHeader({
                     <FileUp className="h-4 w-4 text-[#5F6368]" aria-hidden="true" />
                     Insert file into this document
                   </MenuItem>
+                  <MenuSeparator className="my-1 h-px border-0 bg-[#E8EAED]" />
                   <MenuItem value="export-md" className={MENU_ITEM_CLASS}>
                     <Download className="h-4 w-4 text-[#5F6368]" aria-hidden="true" />
                     Download as Markdown (.md)
                   </MenuItem>
                   <MenuItem value="export-pdf" className={MENU_ITEM_CLASS}>
                     <Printer className="h-4 w-4 text-[#5F6368]" aria-hidden="true" />
-                    Export / Print as PDF
+                    Print / Save as PDF
                   </MenuItem>
                 </MenuContent>
               </Menu>
@@ -206,6 +204,11 @@ export function DocumentHeader({
               <span data-testid="save-status" aria-live="polite" className="inline-flex items-center">
                 {renderSaveStatus(saveStatus)}
               </span>
+              {document.role !== 'owner' ? (
+                <span className="inline-flex items-center rounded-full bg-[#F1F3F4] px-2 py-0.5 text-[11px] font-medium text-[#5F6368]">
+                  {ownershipLabel}
+                </span>
+              ) : null}
             </div>
           </div>
         </div>
@@ -213,29 +216,9 @@ export function DocumentHeader({
         <div className="flex shrink-0 items-center gap-2">
           <Button
             type="button"
-            data-testid="export-markdown-btn"
-            onClick={onExportMarkdown}
-            className="hidden items-center gap-1.5 rounded-full border border-[#DADCE0] bg-white px-3 py-1.5 text-xs font-medium text-[#1F1F1F] transition-colors hover:bg-[#F1F3F4] focus-visible:outline-2 focus-visible:outline-[#1A73E8] sm:inline-flex"
-          >
-            <Download className="h-3.5 w-3.5 text-[#5F6368]" aria-hidden="true" />
-            Export .md
-          </Button>
-
-          <Button
-            type="button"
-            data-testid="print-pdf-btn"
-            onClick={onExportPdf}
-            className="hidden items-center gap-1.5 rounded-full border border-[#DADCE0] bg-white px-3 py-1.5 text-xs font-medium text-[#1F1F1F] transition-colors hover:bg-[#F1F3F4] focus-visible:outline-2 focus-visible:outline-[#1A73E8] sm:inline-flex"
-          >
-            <Printer className="h-3.5 w-3.5 text-[#5F6368]" aria-hidden="true" />
-            PDF
-          </Button>
-
-          <Button
-            type="button"
             data-testid="share-btn"
             onClick={onOpenShare}
-            className="inline-flex items-center gap-2 rounded-full bg-[#C2E7FF] px-4 py-2 text-sm font-medium text-[#001D35] transition-colors hover:bg-[#B2DFFB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A73E8]"
+            className="inline-flex items-center gap-2 rounded-full border-0 bg-[#C2E7FF] px-4 py-2 text-sm font-medium text-[#001D35] shadow-none transition-colors hover:bg-[#B2DFFB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A73E8]"
           >
             {shareCount > 0 ? (
               <Users className="h-4 w-4" aria-hidden="true" />

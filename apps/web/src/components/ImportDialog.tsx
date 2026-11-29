@@ -139,7 +139,7 @@ export function ImportDialog({
 
           <DialogClose
             aria-label="Close import dialog"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#5F6368] transition-colors hover:bg-[#F1F3F4] hover:text-[#1F1F1F]"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-[#5F6368] shadow-none transition-colors hover:bg-[#F1F3F4] hover:text-[#1F1F1F]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </DialogClose>

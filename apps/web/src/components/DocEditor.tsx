@@ -484,7 +484,7 @@ export function DocEditor({ documentId }: DocEditorProps) {
       <div className="min-h-screen bg-[#F9FBFD] text-[#1F1F1F]">
         <header className="border-b border-[#DADCE0] bg-white">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-            <Link href="/" className="flex items-center gap-2.5">
+            <Link href="/" className="flex items-center gap-2.5 no-underline">
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1A73E8] text-white">
                 <FileText className="h-5 w-5" aria-hidden="true" />
               </span>

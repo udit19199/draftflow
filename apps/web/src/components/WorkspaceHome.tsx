@@ -4,6 +4,7 @@ import type { DocumentDetail, DocumentSummary, User } from '@draftflow/shared';
 import { Button } from '@ui-sdk/react/button';
 import { Input } from '@ui-sdk/react/input';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs';
+import { Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -309,13 +310,10 @@ export function WorkspaceHome() {
                   <div className="min-w-0 flex-1">
                     <Link
                       href={`/docs/${doc.id}`}
-                      className="block truncate text-[14px] font-medium text-[#1F1F1F] hover:text-[#1A73E8] hover:underline"
+                      className="block truncate text-[14px] font-medium text-[#1F1F1F] no-underline hover:text-[#1A73E8] hover:underline"
                     >
                       {doc.title || 'Untitled document'}
                     </Link>
-                    <p className="mt-0.5 truncate text-xs text-[#5F6368]">
-                      {doc.previewText || 'Empty document'}
-                    </p>
                   </div>
                 </div>
 
@@ -339,9 +337,10 @@ export function WorkspaceHome() {
                       aria-label={`Delete ${doc.title || 'Untitled document'}`}
                       data-testid={`delete-doc-${doc.id}`}
                       onClick={() => void handleDelete(doc)}
-                      className="rounded-lg px-2 py-1 text-xs font-medium text-[#5F6368] transition-colors hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border-0 bg-transparent text-[#5F6368] shadow-none transition-colors hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
                     >
-                      {isDeleting ? '...' : 'Delete'}
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      <span className="sr-only">{isDeleting ? 'Deleting' : 'Delete'}</span>
                     </Button>
                   ) : (
                     <span className="text-xs text-[#9AA0A6]" aria-hidden="true">
@@ -361,7 +360,7 @@ export function WorkspaceHome() {
     <div className="min-h-screen bg-[#F9FBFD] text-[#1F1F1F]">
       <header className="sticky top-0 z-30 border-b border-[#DADCE0] bg-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="flex shrink-0 items-center gap-2.5">
+          <Link href="/" className="flex shrink-0 items-center gap-2.5 no-underline">
             <span
               className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1A73E8] text-white shadow-xs"
               aria-hidden="true"
@@ -432,9 +431,6 @@ export function WorkspaceHome() {
               <span className="mt-2 text-[13px] font-medium text-[#1F1F1F]">
                 {creating ? 'Creating...' : 'Blank document'}
               </span>
-              <span className="text-[11px] text-[#5F6368]">
-                Rich text with autosave
-              </span>
             </button>
 
             <button
@@ -474,7 +470,7 @@ export function WorkspaceHome() {
           }}
         >
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <TabsList className="inline-flex items-center gap-1 rounded-full bg-[#EDF2FA] p-1">
+            <TabsList className="inline-flex items-center gap-1 rounded-full border-0 bg-[#EDF2FA] p-1 shadow-none">
               {SCOPE_TABS.map((tab) => {
                 const isSelected = scope === tab.value;
                 return (
@@ -482,10 +478,10 @@ export function WorkspaceHome() {
                     key={tab.value}
                     value={tab.value}
                     data-testid={`scope-tab-${tab.value}`}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                    className={`rounded-full border-0 px-3.5 py-1.5 text-xs font-medium shadow-none transition-colors ${
                       isSelected
-                        ? 'bg-white text-[#1A73E8] shadow-2xs'
-                        : 'text-[#444746] hover:text-[#1F1F1F]'
+                        ? 'bg-white text-[#1A73E8]'
+                        : 'bg-transparent text-[#444746] hover:text-[#1F1F1F]'
                     }`}
                   >
                     {tab.label}
@@ -494,11 +490,6 @@ export function WorkspaceHome() {
               })}
             </TabsList>
 
-            {currentUser ? (
-              <p className="text-xs text-[#5F6368]">
-                Signed in as <span className="font-medium text-[#1F1F1F]">{currentUser.name}</span>
-              </p>
-            ) : null}
           </div>
 
           {SCOPE_TABS.map((tab) => (

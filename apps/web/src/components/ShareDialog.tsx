@@ -149,7 +149,7 @@ export function ShareDialog({
 
           <DialogClose
             aria-label="Close share dialog"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#5F6368] transition-colors hover:bg-[#F1F3F4] hover:text-[#1F1F1F]"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-[#5F6368] shadow-none transition-colors hover:bg-[#F1F3F4] hover:text-[#1F1F1F]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </DialogClose>
@@ -164,7 +164,7 @@ export function ShareDialog({
           </div>
         ) : null}
 
-        {isOwner ? (
+        {isOwner && availableUsers.length > 0 ? (
           <div className="mt-5">
             <p className="mb-2 text-xs font-medium text-[#444746]">Add people</p>
             <div className="flex flex-wrap items-center gap-2">
@@ -245,7 +245,7 @@ export function ShareDialog({
                 data-testid="confirm-share-btn"
                 disabled={busy || !selectedUserId}
                 onClick={() => void handleAddShare()}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#1A73E8] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1557B0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A73E8] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border-0 bg-[#1A73E8] px-4 text-sm font-medium text-white shadow-none transition-colors hover:bg-[#1557B0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A73E8] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <UserPlus className="h-4 w-4" aria-hidden="true" />
                 Share
@@ -334,7 +334,7 @@ export function ShareDialog({
                       disabled={busy}
                       aria-label={`Remove ${share.user.name}`}
                       onClick={() => void handleRemoveShare(share.userId)}
-                      className="inline-flex h-8 !w-auto min-w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-transparent bg-transparent px-2.5 text-xs font-medium text-[#5F6368] transition-colors hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+                      className="inline-flex h-8 !w-auto min-w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border-0 bg-transparent px-2.5 text-xs font-medium text-[#5F6368] shadow-none transition-colors hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
                     >
                       <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>Remove</span>
@@ -351,7 +351,7 @@ export function ShareDialog({
         </div>
 
         <div className="mt-6 flex justify-end">
-          <DialogClose className="rounded-full bg-[#1A73E8] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1557B0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A73E8]">
+          <DialogClose className="rounded-full border-0 bg-[#1A73E8] px-5 py-2 text-sm font-medium text-white shadow-none transition-colors hover:bg-[#1557B0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A73E8]">
             Done
           </DialogClose>
         </div>

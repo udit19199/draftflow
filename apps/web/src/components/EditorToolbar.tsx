@@ -109,10 +109,10 @@ export interface EditorToolbarProps {
 }
 
 const TOGGLE_CLASS =
-  'inline-flex h-8 w-8 items-center justify-center rounded-full text-[#1F1F1F] transition-colors hover:bg-[#DCE4F2] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1A73E8] disabled:cursor-not-allowed disabled:opacity-45 data-pressed:bg-[#D3E3FD] data-pressed:text-[#0B57D0]';
+  'inline-flex h-7 w-7 items-center justify-center rounded-md border-0 bg-transparent text-[#444746] shadow-none transition-colors hover:bg-[#DDE3EA] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1A73E8] disabled:cursor-not-allowed disabled:opacity-45 data-pressed:bg-[#D3E3FD] data-pressed:text-[#0B57D0]';
 
 const ICON_BUTTON_CLASS =
-  'inline-flex h-8 w-8 items-center justify-center rounded-full text-[#1F1F1F] transition-colors hover:bg-[#DCE4F2] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1A73E8] disabled:cursor-not-allowed disabled:opacity-40';
+  'inline-flex h-7 w-7 items-center justify-center rounded-md border-0 bg-transparent text-[#444746] shadow-none transition-colors hover:bg-[#DDE3EA] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1A73E8] disabled:cursor-not-allowed disabled:opacity-40';
 
 const SELECT_ITEM_CLASS =
   'flex cursor-pointer items-center rounded-lg px-3 py-2 text-[#1F1F1F] outline-none transition-colors hover:bg-[#F1F3F4] data-[highlighted]:bg-[#EDF2FA] data-[selected]:bg-[#D3E3FD] data-[selected]:text-[#0B57D0]';
@@ -148,7 +148,7 @@ export function EditorToolbar({ editor, disabled }: EditorToolbarProps) {
       <div
         role="toolbar"
         aria-label="Document formatting"
-        className="no-print mx-auto flex max-w-[960px] flex-wrap items-center gap-1 rounded-full bg-[#EDF2FA] px-3 py-1.5 shadow-2xs"
+        className="no-print mx-auto flex h-10 max-w-[960px] flex-wrap items-center gap-1 rounded-full border-0 bg-[#EDF2FA] px-3 shadow-none"
       >
         <Button
           type="button"
@@ -178,7 +178,7 @@ export function EditorToolbar({ editor, disabled }: EditorToolbarProps) {
           <Redo2 className="h-4 w-4" aria-hidden="true" />
         </Button>
 
-        <span className="mx-1 h-5 w-px bg-[#C7D1E0]" aria-hidden="true" />
+        <span className="mx-1 h-5 w-px bg-[#C7C7C7]" aria-hidden="true" />
 
         <Select<TextStyle>
           value={state.style}
@@ -191,7 +191,7 @@ export function EditorToolbar({ editor, disabled }: EditorToolbarProps) {
         >
           <SelectTrigger
             aria-label="Text style"
-            className="inline-flex h-8 min-w-[132px] items-center justify-between gap-2 rounded-full px-3 text-[13px] font-medium text-[#1F1F1F] transition-colors hover:bg-[#DCE4F2] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1A73E8] disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex h-7 min-w-[124px] items-center justify-between gap-2 rounded-md border-0 bg-transparent px-2 text-sm font-medium text-[#1F1F1F] shadow-none transition-colors hover:bg-[#DDE3EA] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1A73E8] disabled:cursor-not-allowed disabled:opacity-45"
           >
             <SelectValue placeholder="Normal text" />
             <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#444746]" aria-hidden="true" />
@@ -228,7 +228,7 @@ export function EditorToolbar({ editor, disabled }: EditorToolbarProps) {
           </SelectContent>
         </Select>
 
-        <span className="mx-1 h-5 w-px bg-[#C7D1E0]" aria-hidden="true" />
+        <span className="mx-1 h-5 w-px bg-[#C7C7C7]" aria-hidden="true" />
 
         <Toggle
           pressed={state.bold}
@@ -286,7 +286,7 @@ export function EditorToolbar({ editor, disabled }: EditorToolbarProps) {
           <Strikethrough className="h-4 w-4" aria-hidden="true" />
         </Toggle>
 
-        <span className="mx-1 h-5 w-px bg-[#C7D1E0]" aria-hidden="true" />
+        <span className="mx-1 h-5 w-px bg-[#C7C7C7]" aria-hidden="true" />
 
         <Toggle
           pressed={state.bulletList}

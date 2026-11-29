@@ -32,7 +32,7 @@ export function AccountSwitcher({
         aria-label="Switch demo account"
         data-testid="account-switcher"
         disabled={switching || !currentUser}
-        className="inline-flex items-center gap-2.5 rounded-full border border-[#DADCE0] bg-white py-1 pl-1.5 pr-3 text-left transition-colors hover:bg-[#F1F3F4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A73E8] disabled:opacity-60"
+        className="inline-flex items-center gap-2.5 rounded-full border-0 bg-transparent py-1 pl-1.5 pr-3 text-left shadow-none transition-colors hover:bg-[#F1F3F4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A73E8] disabled:opacity-60"
       >
         <span
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
@@ -78,7 +78,7 @@ export function AccountSwitcher({
                   void onSwitch(user.id);
                 }
               }}
-              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-[#F1F3F4] focus:bg-[#EDF2FA]"
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 bg-transparent px-2.5 py-2 text-left shadow-none transition-colors hover:bg-[#F1F3F4] focus:bg-[#EDF2FA]"
             >
               <span
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
