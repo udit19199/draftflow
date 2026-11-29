@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+.next
+**/.next
+.git
+.vercel
+*.log
+.env
+.env.*
+test-results
+playwright-report
+.DS_Store
