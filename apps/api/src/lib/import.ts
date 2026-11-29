@@ -8,7 +8,6 @@ import {
 import { parseHTML } from 'linkedom';
 import mammoth from 'mammoth';
 import { marked } from 'marked';
-import sanitizeHtml from 'sanitize-html';
 
 export class ImportError extends Error {
   readonly status: 400 | 413;
@@ -28,39 +27,22 @@ interface SimpleDomNode {
   getAttribute?: (name: string) => string | null;
 }
 
-const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
-  allowedTags: [
-    'p',
-    'h1',
-    'h2',
-    'h3',
-    'h4',
-    'h5',
-    'h6',
-    'ul',
-    'ol',
-    'li',
-    'blockquote',
-    'pre',
-    'code',
-    'hr',
-    'br',
-    'strong',
-    'b',
-    'em',
-    'i',
-    'u',
-    's',
-    'del',
-    'a',
-  ],
-  allowedAttributes: {
-    a: ['href'],
-  },
-  allowedSchemes: ['http', 'https', 'mailto'],
-  allowedSchemesAppliedToAttributes: ['href'],
-  disallowedTagsMode: 'discard',
-};
+const IGNORED_TAGS = new Set([
+  'script',
+  'style',
+  'noscript',
+  'template',
+  'iframe',
+  'object',
+  'embed',
+  'svg',
+  'math',
+  'head',
+  'title',
+  'meta',
+  'link',
+  'img',
+]);
 
 const BLOCK_TAGS = new Set([
   'p',
@@ -159,6 +141,9 @@ function collectInlineNodes(
   }
 
   const tag = node.nodeName.toLowerCase();
+  if (IGNORED_TAGS.has(tag)) {
+    return [];
+  }
   if (tag === 'br') {
     return [{ type: 'hardBreak' }];
   }
@@ -278,6 +263,9 @@ function convertBlockNode(node: SimpleDomNode): ProseMirrorNode[] {
   }
 
   const tag = node.nodeName.toLowerCase();
+  if (IGNORED_TAGS.has(tag)) {
+    return [];
+  }
 
   switch (tag) {
     case 'h1':
@@ -447,8 +435,7 @@ export async function importUploadedFile(
     }
   }
 
-  const cleanHtml = sanitizeHtml(rawHtml, SANITIZE_OPTIONS);
-  const content = htmlToProseMirrorDoc(cleanHtml);
+  const content = htmlToProseMirrorDoc(rawHtml);
 
   const validation = validateProseMirrorDoc(content);
   if (!validation.ok) {

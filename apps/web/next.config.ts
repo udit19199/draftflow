@@ -5,7 +5,7 @@ const internalApiUrl = process.env.API_INTERNAL_URL?.replace(/\/+$/, '');
 const nextConfig: NextConfig = {
   output: 'standalone',
   transpilePackages: ['@draftflow/shared', '@draftflow/api'],
-  serverExternalPackages: ['postgres', 'mammoth', 'sanitize-html', 'linkedom'],
+  serverExternalPackages: ['postgres', 'mammoth', 'linkedom'],
   async rewrites() {
     if (!internalApiUrl) {
       return [];
