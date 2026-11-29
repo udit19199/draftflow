@@ -1,0 +1,21 @@
+{
+  "name": "draftflow",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "bun run --cwd apps/api dev & bun run --cwd apps/web dev",
+    "build": "bun run --cwd packages/shared build && bun run --cwd apps/api build && bun run --cwd apps/web build",
+    "check": "bunx tsc -p packages/shared/tsconfig.json --noEmit && bunx tsc -p apps/api/tsconfig.json --noEmit && bunx tsc -p apps/web/tsconfig.json --noEmit",
+    "test:e2e": "bunx playwright test",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/bun": "^1.3.14",
+    "typescript": "^7.0.2"
+  }
+}
